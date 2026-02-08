@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Azad High School - Quiz & Refer</title>
+    <style>
+        :root { --primary: #2c3e50; --accent: #e74c3c; --success: #27ae60; --light: #ecf0f1; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--light); margin: 0; padding: 10px; padding-bottom: 200px; text-align: center; }
+        .container { max-width: 600px; margin: auto; background: white; padding: 20px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        header h1 { color: var(--primary); margin-bottom: 5px; font-size: 2rem; }
+        header h2 { color: var(--accent); margin-top: 0; font-style: italic; font-size: 1.2rem; }
+        .ad-banner { background: #fff3cd; border: 1px solid #ffeeba; padding: 10px; margin: 15px 0; font-size: 0.85em; border-radius: 8px; }
+        
+        .hidden { display: none; }
+        .option-btn { display: block; width: 100%; padding: 12px; margin: 8px 0; border: 2px solid #ddd; border-radius: 8px; cursor: pointer; background: white; }
+        .correct { background-color: var(--success) !important; color: white; }
+        .wrong { background-color: var(--accent) !important; color: white; }
+        
+        input { width: 90%; padding: 10px; margin: 8px 0; border: 1px solid #ccc; border-radius: 5px; font-size: 1rem; }
+        .btn-main { background: var(--primary); color: white; padding: 12px; border: none; border-radius: 5px; cursor: pointer; width: 95%; font-weight: bold; }
+
+        /* MULTI-PURPOSE STICKY FOOTER */
+        .sticky-footer {
+            position: fixed; bottom: 0; left: 0; width: 100%;
+            background: #ffffff; border-top: 4px solid var(--success);
+            padding: 10px 0; z-index: 1000; box-shadow: 0 -5px 15px rgba(0,0,0,0.1);
+        }
+        .footer-tabs { display: flex; justify-content: space-around; margin-bottom: 10px; }
+        .tab-btn { background: #eee; border: none; padding: 8px 15px; border-radius: 20px; cursor: pointer; font-size: 0.8rem; font-weight: bold; }
+        .tab-btn.active { background: var(--success); color: white; }
+        
+        #tab-refer { padding: 0 15px; }
+        .small-input { width: 42% !important; display: inline-block; font-size: 0.8rem; }
+        .btn-send-lead { background: var(--success); color: white; border: none; padding: 10px 15px; border-radius: 5px; cursor: pointer; font-weight: bold; margin-top: 5px; width: 90%; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>AZAD HIGH SCHOOL</h1>
+            <h2>PLAY AND LEARN</h2>
+            <div class="ad-banner">
+                <strong>Admissions Open: Nursery to 10th. Enroll Now!</strong><br>
+                For more details Contact: 6005378955
+            </div>
+        </header>
+
+        <div id="registration-screen">
+            <h3>Enter Your Details to Start</h3>
+            <form id="leadForm">
+                <input type="text" name="StudentName" id="userName" placeholder="Your Full Name" required>
+                <input type="tel" name="StudentPhone" id="userPhone" placeholder="Your WhatsApp Number" required>
+                <button type="submit" class="btn-main">Start Quiz & Unlock Rewards</button>
+            </form>
+        </div>
+
+        <div id="quiz-screen" class="hidden">
+            <div id="timer" style="font-size: 1.5rem; color: var(--accent); font-weight: bold;">Time: 60s</div>
+            <div id="question-container">
+                <h3 id="question-text">Loading...</h3>
+                <div id="options-container"></div>
+            </div>
+            <p>Score: <span id="current-score">0</span> | Question: <span id="q-count">1</span>/50</p>
+        </div>
+
+        <div id="result-screen" class="hidden">
+            <h2>Well Done!</h2>
+            <p>Your Final Score: <strong id="final-score">0</strong></p>
+            <button class="btn-main" onclick="location.reload()">Restart Quiz</button>
+        </div>
+    </div>
+
+    <div class="sticky-footer">
+        <div class="footer-tabs">
+            <button class="tab-btn active" id="btn-tab-refer" onclick="showTab('refer')">Direct Referral</button>
+            <button class="tab-btn" id="btn-tab-share" onclick="showTab('share')">Share Link</button>
+        </div>
+
+        <div id="tab-refer">
+            <p style="font-size: 0.8rem; margin: 0 0 5px 0; color: var(--primary);"><strong>Refer a Friend & Earn Rs. 500</strong></p>
+            <form id="friendReferralForm">
+                <input type="text" name="FriendName" id="fName" class="small-input" placeholder="Friend's Name" required>
+                <input type="tel" name="FriendPhone" id="fPhone" class="small-input" placeholder="Friend's Phone" required>
+                <button type="submit" class="btn-send-lead">Submit Referral Lead</button>
+                <input type="hidden" name="ReferredBy_Name" id="refByName">
+                <input type="hidden" name="ReferredBy_Phone" id="refByPhone">
+            </form>
+        </div>
+
+        <div id="tab-share" class="hidden">
+            <p style="font-size: 0.8rem; margin: 0 0 5px 0;">Let your friends play too!</p>
+            <button class="btn-main" style="width: 85%; background: #25D366;" onclick="sendWhatsAppReferral()">📲 Share Quiz Link</button>
+        </div>
+    </div>
+
+    <script>
+        // ... (Paste the 50 questions here - simplified for space in this reply)
+        const questions = [
+            { q: "Who was the first Governor-General of India?", a: ["Warren Hastings", "Lord Canning", "Lord Dalhousie", "Mountbatten"], correct: 0 },
+            { q: "Which planet is known as Earth's Twin?", a: ["Mars", "Venus", "Jupiter", "Saturn"], correct: 1 }
+            // Add all 50 questions here...
+        ];
+
+        let currentQIndex = 0; let score = 0; let timeLeft = 60; let timerInterval;
+
+        document.getElementById('leadForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('userName').value;
+            const phone = document.getElementById('userPhone').value;
+            document.getElementById('refByName').value = name;
+            document.getElementById('refByPhone').value = phone;
+
+            fetch('https://formspree.io/f/mvzboqab', {
+                method: 'POST', body: new FormData(this), headers: { 'Accept': 'application/json' }
+            }).finally(() => {
+                document.getElementById('registration-screen').classList.add('hidden');
+                document.getElementById('quiz-screen').classList.remove('hidden');
+                loadQuestion();
+            });
+        });
+
+        document.getElementById('friendReferralForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const friendPhone = document.getElementById('fPhone').value;
+            const userName = document.getElementById('userName').value;
+
+            if(!userName) { alert("Please register yourself first!"); return; }
+
+            let submittedLeads = JSON.parse(localStorage.getItem('azad_leads') || '[]');
+            if(submittedLeads.includes(friendPhone)) {
+                alert("This number has already been referred!"); return;
+            }
+
+            fetch('https://formspree.io/f/mvzboqab', {
+                method: 'POST', body: new FormData(this), headers: { 'Accept': 'application/json' }
+            }).then(() => {
+                alert("Referral Submitted!");
+                submittedLeads.push(friendPhone);
+                localStorage.setItem('azad_leads', JSON.stringify(submittedLeads));
+                this.reset();
+            });
+        });
+
+        function showTab(tab) {
+            document.getElementById('tab-refer').classList.toggle('hidden', tab !== 'refer');
+            document.getElementById('tab-share').classList.toggle('hidden', tab !== 'share');
+            document.getElementById('btn-tab-refer').classList.toggle('active', tab === 'refer');
+            document.getElementById('btn-tab-share').classList.toggle('active', tab === 'share');
+        }
+
+        function loadQuestion() {
+            clearInterval(timerInterval);
+            if (currentQIndex >= questions.length) { showResults(); return; }
+            timeLeft = 60;
+            document.getElementById('q-count').innerText = currentQIndex + 1;
+            updateTimerDisplay();
+            const q = questions[currentQIndex];
+            document.getElementById('question-text').innerText = q.q;
+            const optionsDiv = document.getElementById('options-container');
+            optionsDiv.innerHTML = '';
+            q.a.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(index, q.correct, btn);
+                optionsDiv.appendChild(btn);
+            });
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                if (timeLeft <= 0) { score -= 0.25; nextQuestion(); }
+            }, 1000);
+        }
+
+        function checkAnswer(selected, correct, btn) {
+            clearInterval(timerInterval);
+            const btns = document.querySelectorAll('.option-btn');
+            btns.forEach(b => b.disabled = true);
+            if (selected === correct) {
+                btn.classList.add('correct'); score += 1;
+            } else {
+                btn.classList.add('wrong'); btns[correct].classList.add('correct'); score -= 0.25;
+            }
+            document.getElementById('current-score').innerText = score;
+            setTimeout(nextQuestion, 1200);
+        }
+
+        function nextQuestion() { currentQIndex++; loadQuestion(); }
+        function updateTimerDisplay() { document.getElementById('timer').innerText = `Time: ${timeLeft}s`; }
+        function showResults() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            document.getElementById('final-score').innerText = score;
+        }
+
+        function sendWhatsAppReferral() {
+            const name = document.getElementById('userName').value;
+            const phone = document.getElementById('userPhone').value;
+            if(!name) { alert("Please register first!"); return; }
+            
+            // AUTOMATICALLY GETS THE LIVE GITHUB LINK
+            const currentLink = window.location.href; 
+
+            const msg = `*Azad High School Quiz Challenge* 🏆\nHi! I'm ${name}. Play this Social Science quiz and learn! \n\n🕹️ Play here: ${currentLink}\n🎁 My Referral Code: ${phone}`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+    </script>
+</body>
+</html>
